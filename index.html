@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curse In Spaceship, Cinema Snake & Ladders Monopoly & AI Hub Multiverse Capacitors 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js for 3D VR Cyber Grid Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #030308;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .title-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #vrCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 2-second ease animation requirement for neon glow hover */
+        .neon-card {
+            transition: all 2s ease;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+        }
+
+        .neon-card:hover {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.8), inset 0 0 20px rgba(236, 72, 153, 0.5);
+            border-color: #06b6d4;
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .neon-button {
+            transition: all 2s ease;
+            box-shadow: 0 0 8px rgba(236, 72, 153, 0.4);
+        }
+
+        .neon-button:hover {
+            box-shadow: 0 0 25px rgba(236, 72, 153, 1), 0 0 45px rgba(6, 182, 212, 0.8);
+            background-color: #ec4899;
+            color: #ffffff;
+        }
+
+        /* Glowing text effects */
+        .glow-title {
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.8), 0 0 20px rgba(236, 72, 153, 0.6), 0 0 35px rgba(168, 85, 247, 0.5);
+        }
+
+        .active-card {
+            border-color: #ec4899 !important;
+            box-shadow: 0 0 35px rgba(236, 72, 153, 0.9), inset 0 0 25px rgba(6, 182, 212, 0.6) !important;
+            background: rgba(15, 23, 42, 0.92) !important;
+        }
+
+        /* VR Mode Fullscreen Overlay */
+        .vr-fullscreen {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 50 !important;
+            border: 4px solid #06b6d4 !important;
+            box-shadow: 0 0 50px #ec4899;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060812;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #06b6d4;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ec4899;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col p-3 md:p-6 relative">
+
+    <!-- 3D VR STARFIELD / NEON GRID CANVAS -->
+    <canvas id="vrCanvas"></canvas>
+
+    <!-- HEADER SECTION & CONTROLS -->
+    <header class="w-full text-center py-6 px-4 mb-6 bg-slate-950/85 backdrop-blur-md rounded-2xl border border-cyan-500/30 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-10 -left-10 w-40 h-40 bg-pink-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 max-w-6xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-pink-500/40 bg-pink-500/10 text-pink-400 text-xs font-semibold tracking-widest">
+                <i class="fa-solid fa-headset animate-pulse"></i> 19 MULTIVERSE CAPACITORS
+            </div>
+
+            <!-- AUDIO & VOICE INTERACTIVE CONTROL PANEL -->
+            <div class="flex flex-wrap items-center gap-2 text-xs bg-slate-900/90 p-2 rounded-xl border border-slate-700">
+                <!-- AI Speech Toggle & Selector -->
+                <button id="voiceToggleBtn" onclick="toggleVoice()" class="px-2.5 py-1.5 rounded-lg bg-pink-600/30 text-pink-300 border border-pink-500/50 hover:bg-pink-600/50 transition flex items-center gap-1.5">
+                    <i id="voiceIcon" class="fa-solid fa-volume-high"></i> <span id="voiceStatusText">AI Voice: ON</span>
+                </button>
+                
+                <select id="voiceSelect" onchange="changeVoicePersona()" class="bg-slate-950 text-cyan-300 border border-slate-700 rounded-lg px-2 py-1 text-xs outline-none max-w-[150px]">
+                    <option value="auto">Default Persona</option>
+                </select>
+
+                <!-- Synth Music Toggle -->
+                <button id="musicToggleBtn" onclick="toggleAmbientMusic()" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/30 text-cyan-300 border border-cyan-500/50 hover:bg-cyan-600/50 transition flex items-center gap-1.5">
+                    <i id="musicIcon" class="fa-solid fa-music"></i> <span id="musicStatusText">Music: OFF</span>
+                </button>
+
+                <!-- VR Mode Button -->
+                <button onclick="toggleVRView()" class="px-2.5 py-1.5 rounded-lg bg-purple-600/30 text-purple-300 border border-purple-500/50 hover:bg-purple-600/50 transition flex items-center gap-1.5 font-bold">
+                    <i class="fa-solid fa-vr-cardboard"></i> VR VIEW MODE
+                </button>
+            </div>
+        </div>
+        
+        <h1 class="title-font text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-pink-500 to-purple-400 glow-title tracking-wide leading-tight">
+            Curse In Spaceship, Cinema Snake & Ladders Monopoly & AI Hub Multiverse Capacitors 2026
+        </h1>
+        
+        <p class="text-slate-400 text-xs sm:text-sm mt-2 max-w-3xl mx-auto">
+            Click any Flexbox Node to hear different AI voices narrating the destination while streaming into the interactive viewer portal.
+        </p>
+    </header>
+
+    <!-- FLEXBOX GRID LAYOUT FOR 19 LINKS -->
+    <section class="mb-8">
+        <h2 class="title-font text-lg font-bold text-cyan-400 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-network-wired text-pink-500"></i> FLEXBOX TITLE NODES (19 CAPACITORS)
+        </h2>
+        
+        <div id="flexboxContainer" class="flex flex-wrap gap-3.5 justify-center">
+            <!-- Dynamically populated via JS -->
+        </div>
+    </section>
+
+    <!-- MAIN VIEW & DATA TABLE SECTION -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+        
+        <!-- EMBEDDED IFRAME LIVE PREVIEW FRAME -->
+        <section id="frameContainer" class="lg:col-span-8 bg-slate-950/90 rounded-2xl border border-purple-500/30 p-3 sm:p-4 flex flex-col shadow-2xl transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                    <h3 id="currentViewerTitle" class="title-font font-bold text-sm sm:text-base text-pink-400 ml-2 truncate max-w-xs sm:max-w-md">
+                        Select a Multiverse Link
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="speakCurrentTitle()" class="px-2.5 py-1 rounded bg-slate-800 text-pink-400 border border-pink-500/40 text-xs hover:bg-slate-700">
+                        <i class="fa-solid fa-bullhorn"></i> Speak
+                    </button>
+                    <button onclick="openCurrentInNewTab()" class="neon-button text-xs font-semibold px-3 py-1.5 rounded-lg bg-cyan-600/30 text-cyan-300 border border-cyan-400/50 flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open In New Tab
+                    </button>
+                </div>
+            </div>
+
+            <!-- Frame Container -->
+            <div class="relative w-full h-[450px] sm:h-[550px] lg:h-[600px] bg-black/80 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                <iframe id="liveFrame" src="" class="w-full h-full border-0 hidden" title="Live Preview"></iframe>
+                
+                <div id="placeholderOverlay" class="text-center p-6 flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-vr-cardboard text-6xl text-cyan-500/40 mb-3 animate-pulse"></i>
+                    <p class="title-font text-slate-300 text-lg">READY FOR IMPLANTATION</p>
+                    <p class="text-slate-500 text-xs sm:text-sm max-w-sm mt-1">Click on any of the 19 Flexbox title cards above to trigger AI Voice synthesis and load the interactive capacitor.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DYNAMIC DATA TABLE & DETAILS -->
+        <section class="lg:col-span-4 flex flex-col gap-4">
+            
+            <!-- CURRENT SELECTION DETAILS -->
+            <div class="bg-slate-950/90 rounded-2xl border border-cyan-500/30 p-4 shadow-xl backdrop-blur-md">
+                <h3 class="title-font font-bold text-cyan-400 text-sm mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-microchip text-pink-500"></i> CAPACITOR TELEMETRY
+                </h3>
+                <div class="space-y-2.5 text-sm">
+                    <div>
+                        <span class="text-slate-500 text-xs block font-mono">NODE IDENTIFIER:</span>
+                        <span id="detailIndex" class="font-mono text-pink-400 font-bold">#--</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 text-xs block font-mono">NAME & DESCRIPTION:</span>
+                        <span id="detailTitle" class="font-bold text-slate-200">None Selected</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 text-xs block font-mono">TARGET URL:</span>
+                        <a id="detailUrl" href="#" target="_blank" class="font-mono text-xs text-cyan-400 hover:underline break-all block truncate">
+                            N/A
+                        </a>
+                    </div>
+                    <div class="pt-2">
+                        <button id="detailLaunchBtn" onclick="openCurrentInNewTab()" disabled class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-500 font-bold title-font text-xs tracking-wider transition-all border border-slate-700 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rocket"></i> LAUNCH LINK IN NEW TAB
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPLETE MULTIVERSE REGISTRY TABLE -->
+            <div class="bg-slate-950/90 rounded-2xl border border-slate-800 p-4 shadow-xl flex-grow flex flex-col overflow-hidden backdrop-blur-md">
+                <h3 class="title-font font-bold text-purple-400 text-sm mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-table-list mr-1"></i> 19 NODES DATA TABLE</span>
+                    <span class="text-xs text-cyan-400 font-mono">LIVE SYNC</span>
+                </h3>
+                
+                <div class="overflow-y-auto max-h-[360px] rounded-lg border border-slate-800">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900 text-cyan-400 sticky top-0 uppercase title-font font-bold">
+                            <tr>
+                                <th class="p-2 border-b border-slate-800 w-8">#</th>
+                                <th class="p-2 border-b border-slate-800">Multiverse Link Name</th>
+                                <th class="p-2 border-b border-slate-800 text-right">Voice / Link</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-800/60 bg-slate-950/50">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-8 text-center text-xs text-slate-600 py-4 border-t border-slate-900">
+        Curse In Spaceship & Cinema Snake & Ladders Monopoly AI Hub Multiverse &copy; 2026 | VR Audio & AI Speech Engine
+    </footer>
+
+    <script>
+        // 19 Complete GitHub Pages Links Data
+        const multiverseLinks = [
+            { id: 1, title: "Curse In Spaceship Inventory Classic", url: "https://ragesband1.github.io/December-2-2026-Curse-In-Spaceship-Inventory-Classic/", tag: "Classic" },
+            { id: 2, title: "The Curse In Spaceship Down To Earth (FIXED)", url: "https://ragesband1.github.io/December-2-2026-The-Curse-In-Spaceship-Down-To-Earth---FIXED/", tag: "Fixed" },
+            { id: 3, title: "Gemini Claude Meta AI Curse In Spaceship 2026 GAMES", url: "https://ragesband1.github.io/December-2-2026-Gemini-Claude-Meta-AI-Curse-In-Spaceship-2026-GAMES/", tag: "AI Games" },
+            { id: 4, title: "The Curse In Spaceship Down To Earth (Lodi vs Werpanot)", url: "https://ragesband1.github.io/December-2-2026-The-Curse-In-Spaceship-Down-To-Earth---Lodi-vs-Werpanot/", tag: "Battle" },
+            { id: 5, title: "Sine Ahas Hagdan Monopoly", url: "https://ragesband1.github.io/December-3-2026-Sine-Ahas-Hagdan-Monopoly/", tag: "Monopoly" },
+            { id: 6, title: "Cinema Quest 2025 Monopoly Snakes Ladders", url: "https://ragesband1.github.io/December-3-2026-Cinema-Quest-2025-Monopoly-Snakes-Ladders/", tag: "Snakes" },
+            { id: 7, title: "Interactive AI VR Voice Hub", url: "https://ragesband1.github.io/December-3-2026-Interactive-AI-VR-Voice-Hub/", tag: "VR Voice" },
+            { id: 8, title: "Lodi vs Werpanot VR", url: "https://ragesband1.github.io/December-3-2026-Lodi-vs-Werpanot-VR/", tag: "VR Arena" },
+            { id: 9, title: "LODI vs WERPANOT VR AI Game", url: "https://ragesband1.github.io/December-3-2026-LODI-vs-WERPANOT---VR-AI-Game/", tag: "AI VR" },
+            { id: 10, title: "LAHAT NG GEMINI Complete Links", url: "https://ragesband1.github.io/December-3-2026-LAHAT-NG-GEMINI---Complete-Links/", tag: "Gemini Hub" },
+            { id: 11, title: "CHATGPT 5.1 GEMINI 3 GROK 4 Lahat Links", url: "https://ragesband1.github.io/December-3-2026-CHATGPT-5.1-GEMINI-3-GROK-4---Lahat-Links/", tag: "All AI" },
+            { id: 12, title: "ALL AI ULTIMATE Password Protected", url: "https://ragesband1.github.io/December-3-2026-ALL-AI-ULTIMATE---Password-Protected/", tag: "Secure" },
+            { id: 13, title: "ALL AI ULTIMATE Password Protected 2 Teamily AI", url: "https://ragesband1.github.io/December-3-2026-ALL-AI-ULTIMATE---Password-Protected-2-Teamily-AI/", tag: "Teamily" },
+            { id: 14, title: "ALL AI ULTIMATE History Visits", url: "https://ragesband1.github.io/December-3-2026-ALL-AI-ULTIMATE-History-Visits/", tag: "History" },
+            { id: 15, title: "LAHAT NG GEMINI", url: "https://ragesband1.github.io/December-3-2026-LAHAT-NG-GEMINI/", tag: "Gemini" },
+            { id: 16, title: "Ultimate AI Matrix Hub", url: "https://ragesband2.github.io/December-3-2026-Ultimate-AI-Matrix-Hub/", tag: "Matrix" },
+            { id: 17, title: "Ultimate AI Matrix Hub With AI Voices And Surprise Fireworks Dialog Box", url: "https://ragesband2.github.io/December-3-2026-Ultimate-AI-Matrix-Hub-With-AI-Voices-And-Surprise-Fireworks-Dialog-Box/", tag: "Fireworks" },
+            { id: 18, title: "LODI vs WERPANOT VR Battle Arena", url: "https://ragesband2.github.io/December-3-2026-LODI-vs-WERPANOT-VR-Battle-Arena/", tag: "Arena" },
+            { id: 19, title: "LODI VR SPACE Gemini Universe", url: "https://ragesband2.github.io/December-3-2026-LODI-VR-SPACE-Gemini-Universe/", tag: "Universe" }
+        ];
+
+        let currentActiveUrl = "";
+        let currentItemTitle = "";
+
+        // Audio & Speech Synthesis state
+        let audioCtx = null;
+        let speechSynth = window.speechSynthesis;
+        let voicesList = [];
+        let isVoiceEnabled = true;
+        let isMusicPlaying = false;
+        let musicOsc1, musicOsc2, musicGain;
+
+        // DOM elements
+        const flexboxContainer = document.getElementById('flexboxContainer');
+        const tableBody = document.getElementById('tableBody');
+        const liveFrame = document.getElementById('liveFrame');
+        const placeholderOverlay = document.getElementById('placeholderOverlay');
+        const currentViewerTitle = document.getElementById('currentViewerTitle');
+        const detailIndex = document.getElementById('detailIndex');
+        const detailTitle = document.getElementById('detailTitle');
+        const detailUrl = document.getElementById('detailUrl');
+        const detailLaunchBtn = document.getElementById('detailLaunchBtn');
+
+        // Web Audio Context initialization
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Play Procedural UI Sound FX (blip, click laser, power-up)
+        function playSoundFX(type) {
+            try {
+                initAudioContext();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'hover') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                }
+            } catch (e) {
+                console.log("Web Audio SFX error:", e);
+            }
+        }
+
+        // Ambient Sci-Fi Synthwave Loop Generator
+        function toggleAmbientMusic() {
+            initAudioContext();
+            const musicBtn = document.getElementById('musicToggleBtn');
+            const musicStatus = document.getElementById('musicStatusText');
+            const musicIcon = document.getElementById('musicIcon');
+
+            if (isMusicPlaying) {
+                if (musicGain) musicGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+                isMusicPlaying = false;
+                musicStatus.textContent = "Music: OFF";
+                musicBtn.classList.replace('bg-cyan-600/50', 'bg-cyan-600/30');
+                musicIcon.className = "fa-solid fa-music";
+            } else {
+                musicGain = audioCtx.createGain();
+                musicOsc1 = audioCtx.createOscillator();
+                musicOsc2 = audioCtx.createOscillator();
+
+                musicOsc1.type = 'sawtooth';
+                musicOsc2.type = 'sine';
+
+                musicOsc1.frequency.setValueAtTime(65.41, audioCtx.currentTime); // C2 drone
+                musicOsc2.frequency.setValueAtTime(130.81, audioCtx.currentTime); // C3 chord
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(300, audioCtx.currentTime);
+
+                musicOsc1.connect(filter);
+                musicOsc2.connect(filter);
+                filter.connect(musicGain);
+                musicGain.connect(audioCtx.destination);
+
+                musicGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                musicGain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 1);
+
+                musicOsc1.start();
+                musicOsc2.start();
+
+                isMusicPlaying = true;
+                musicStatus.textContent = "Music: PLAYING";
+                musicBtn.classList.replace('bg-cyan-600/30', 'bg-cyan-600/50');
+                musicIcon.className = "fa-solid fa-pause animate-pulse";
+            }
+        }
+
+        // AI Speech Voices Initialization
+        function populateVoices() {
+            if (!speechSynth) return;
+            voicesList = speechSynth.getVoices();
+            const voiceSelect = document.getElementById('voiceSelect');
+            voiceSelect.innerHTML = '<option value="auto">Auto AI Personas</option>';
+
+            voicesList.forEach((voice, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${voice.name} (${voice.lang})`;
+                voiceSelect.appendChild(opt);
+            });
+        }
+
+        if (speechSynth) {
+            populateVoices();
+            if (speechSynth.onvoiceschanged !== undefined) {
+                speechSynth.onvoiceschanged = populateVoices;
+            }
+        }
+
+        function toggleVoice() {
+            isVoiceEnabled = !isVoiceEnabled;
+            const btnText = document.getElementById('voiceStatusText');
+            const icon = document.getElementById('voiceIcon');
+            if (isVoiceEnabled) {
+                btnText.textContent = "AI Voice: ON";
+                icon.className = "fa-solid fa-volume-high";
+            } else {
+                btnText.textContent = "AI Voice: OFF";
+                icon.className = "fa-solid fa-volume-xmark";
+                if (speechSynth) speechSynth.cancel();
+            }
+        }
+
+        function changeVoicePersona() {
+            speakCurrentTitle();
+        }
+
+        // Speak Title via AI Voices with varying pitches for "Different People" feel
+        function speakText(text, index) {
+            if (!isVoiceEnabled || !speechSynth) return;
+            speechSynth.cancel(); // Stop current speech
+
+            const utter = new SpeechSynthesisUtterance(text);
+            const selectVal = document.getElementById('voiceSelect').value;
+
+            if (selectVal !== 'auto' && voicesList[selectVal]) {
+                utter.voice = voicesList[selectVal];
+            } else if (voicesList.length > 0) {
+                // Cycle voices based on index to simulate different people talking!
+                const voiceIndex = (index || 0) % voicesList.length;
+                utter.voice = voicesList[voiceIndex];
+            }
+
+            // Pitch & rate variations for distinct personas
+            const pitchVariation = 0.7 + ((index * 0.15) % 0.8);
+            const rateVariation = 0.9 + ((index * 0.05) % 0.4);
+
+            utter.pitch = pitchVariation;
+            utter.rate = rateVariation;
+
+            speechSynth.speak(utter);
+        }
+
+        function speakCurrentTitle() {
+            if (currentItemTitle) {
+                speakText(`Node selected: ${currentItemTitle}`, 1);
+            }
+        }
+
+        // Render Flexbox items & Table entries
+        function initializeApp() {
+            flexboxContainer.innerHTML = '';
+            tableBody.innerHTML = '';
+
+            multiverseLinks.forEach((item, index) => {
+                // 1. Flexbox Card with 2-second hover transition
+                const card = document.createElement('div');
+                card.className = `neon-card flex-1 min-w-[240px] max-w-[320px] bg-slate-900/90 rounded-xl p-3 cursor-pointer flex flex-col justify-between group`;
+                card.id = `card-${item.id}`;
+                card.onmouseenter = () => playSoundFX('hover');
+                card.onclick = () => selectLink(item.id);
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-mono text-cyan-400 font-bold bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-800/50">
+                            NODE #${item.id}
+                        </span>
+                        <span class="text-[10px] font-semibold text-pink-400 bg-pink-950/50 px-1.5 py-0.5 rounded border border-pink-800/40">
+                            ${item.tag}
+                        </span>
+                    </div>
+                    <h4 class="title-font text-xs sm:text-sm font-bold text-slate-100 group-hover:text-cyan-300 transition-colors line-clamp-2 my-1">
+                        ${item.title}
+                    </h4>
+                    <button class="neon-button mt-3 w-full py-1.5 px-3 rounded-lg bg-slate-800 text-xs font-semibold text-cyan-300 border border-cyan-500/30 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-play text-[10px]"></i> Launch & Speak Node
+                    </button>
+                `;
+                flexboxContainer.appendChild(card);
+
+                // 2. Data Table Row
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900/80 transition-colors cursor-pointer";
+                tr.id = `row-${item.id}`;
+                tr.onmouseenter = () => playSoundFX('hover');
+                tr.onclick = () => selectLink(item.id);
+
+                tr.innerHTML = `
+                    <td class="p-2 font-mono text-cyan-400 font-bold">${item.id}</td>
+                    <td class="p-2 font-medium truncate max-w-[160px]" title="${item.title}">${item.title}</td>
+                    <td class="p-2 text-right flex items-center justify-end gap-2">
+                        <button onclick="event.stopPropagation(); speakText('${item.title.replace(/'/g, "\\'")}', ${item.id})" class="text-xs text-pink-400 hover:text-pink-300 p-1" title="Speak title">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <a href="${item.url}" target="_blank" onclick="event.stopPropagation()" class="text-cyan-400 hover:text-cyan-300 p-1" title="Open in new tab">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            // Select Link #1 on Startup
+            selectLink(1, false);
+        }
+
+        // Active Link Selection Logic
+        function selectLink(id, triggerSpeech = true) {
+            playSoundFX('click');
+            const selected = multiverseLinks.find(item => item.id === id);
+            if (!selected) return;
+
+            currentActiveUrl = selected.url;
+            currentItemTitle = selected.title;
+
+            // Highlight active Flexbox Card
+            document.querySelectorAll('.neon-card').forEach(c => c.classList.remove('active-card'));
+            const activeCard = document.getElementById(`card-${id}`);
+            if (activeCard) activeCard.classList.add('active-card');
+
+            // Highlight active Table Row
+            document.querySelectorAll('#tableBody tr').forEach(r => r.classList.remove('bg-slate-800/80', 'text-cyan-300'));
+            const activeRow = document.getElementById(`row-${id}`);
+            if (activeRow) activeRow.classList.add('bg-slate-800/80', 'text-cyan-300');
+
+            // Update Iframe Frame
+            placeholderOverlay.classList.add('hidden');
+            liveFrame.classList.remove('hidden');
+            liveFrame.src = selected.url;
+
+            // Update Details Panel
+            currentViewerTitle.textContent = `#${selected.id} - ${selected.title}`;
+            detailIndex.textContent = `#${selected.id} / 19`;
+            detailTitle.textContent = selected.title;
+            detailUrl.textContent = selected.url;
+            detailUrl.href = selected.url;
+
+            detailLaunchBtn.disabled = false;
+            detailLaunchBtn.className = "w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold title-font text-xs tracking-wider transition-all shadow-lg hover:shadow-pink-500/50 flex items-center justify-center gap-2 cursor-pointer";
+
+            // AI Speech Trigger
+            if (triggerSpeech) {
+                speakText(`Launching ${selected.title}`, id);
+            }
+        }
+
+        function openCurrentInNewTab() {
+            if (currentActiveUrl) {
+                window.open(currentActiveUrl, '_blank');
+            }
+        }
+
+        // Fullscreen VR Toggle Mode
+        function toggleVRView() {
+            playSoundFX('click');
+            const frameContainer = document.getElementById('frameContainer');
+            frameContainer.classList.toggle('vr-fullscreen');
+        }
+
+        // Three.js 3D Interactive Cyber Grid VR Background
+        function initThreeJSBackground() {
+            const canvas = document.getElementById('vrCanvas');
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x030308, 0.002);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 400;
+            camera.position.y = 100;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // 3D Neon Floor Grid
+            const gridHelper = new THREE.GridHelper(2000, 60, 0xec4899, 0x06b6d4);
+            gridHelper.position.y = -100;
+            scene.add(gridHelper);
+
+            // Starfield / Particle Matrix
+            const particleCount = 1000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 1200;
+                positions[i + 1] = (Math.random() - 0.5) * 800;
+                positions[i + 2] = (Math.random() - 0.5) * 1200;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const material = new THREE.PointsMaterial({ color: 0x06b6d4, size: 2, transparent: true, opacity: 0.8 });
+            const particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // Interactive mouse tracking
+            let mouseX = 0, mouseY = 0;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX - window.innerWidth / 2) * 0.1;
+                mouseY = (e.clientY - window.innerHeight / 2) * 0.1;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                gridHelper.position.z += 1;
+                if (gridHelper.position.z > 60) gridHelper.position.z = 0;
+
+                particles.rotation.y += 0.001;
+
+                camera.position.x += (mouseX - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY + 100 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        }
+
+        window.onload = () => {
+            initializeApp();
+            initThreeJSBackground();
+        };
+    </script>
+</body>
+</html>
